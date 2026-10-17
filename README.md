@@ -21,11 +21,13 @@
 
 ## 重新生成缩略图补丁
 
-当上游 mpv 版本更新（见 `buildscripts/include/depinfo.sh` 中的 `v_mpv`）时，原有 `mk_thumbnail.patch` 可能不再适用。编辑 `_gen_patch.ps1` 顶部的 `$sha` 为新的 mpv commit 后执行：
+当上游 mpv 版本更新（见 `buildscripts/include/depinfo.sh` 中的 `v_mpv`）时，原有 `mk_thumbnail.patch` 可能不再适用。此时用 `tools/gen_patch.ps1` 重新生成（默认自动读取 `v_mpv` 作为目标 commit，无需改脚本）：
 
-```pwsh
-pwsh ./_gen_patch.ps1
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\gen_patch.ps1
 ```
+
+脚本从 mpv 上游拉取目标 commit 的 `include/mpv/client.h` 与 `meson.build`，以旧补丁为唯一真源提取缩略图声明与 `thumbnail.c` 全文并原地覆盖补丁，最后在临时目录用真实源码跑一遍 `git apply --check` 自检。需要临时指定其它 commit 加 `-Sha <40 位哈希>`，想跳过自检加 `-SkipVerify`。
 
 ## 许可
 
