@@ -3,7 +3,7 @@
 ## Dependency versions
 
 v_sdk=9123335_latest
-v_ndk=27.2.12479018
+v_ndk=28.2.13676358
 v_sdk_build_tools=34.0.0
 
 v_libass=0.17.1
