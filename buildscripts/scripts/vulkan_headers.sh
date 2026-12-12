@@ -21,8 +21,11 @@ fi
 
 mkdir -p "$prefix_dir/include" "$prefix_dir/lib/pkgconfig"
 
-rm -rf "$prefix_dir/include/vulkan"
-cp -R include/vulkan "$prefix_dir/include/vulkan"
+# vulkan_core.h 里会 #include "vk_video/..."，两套头必须一起装
+for d in vulkan vk_video; do
+	rm -rf "$prefix_dir/include/$d"
+	cp -R "include/$d" "$prefix_dir/include/$d"
+done
 
 cat >"$prefix_dir/lib/pkgconfig/vulkan.pc" <<VULKANPC
 prefix=/
