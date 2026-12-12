@@ -26,12 +26,12 @@ jobs:
     name: Build (${{ matrix.arch }})
     runs-on: ubuntu-24.04
     container: docker.io/debian:bookworm-slim
-    # arm64-v8a 给真机，x86_64 给桌面模拟器（原生分片，不走 ARM 翻译层）。
-    # fail-fast: false —— 一个 ABI 编挂了不影响另一个的产物。
+    # 四个 ABI 各出一个 jar：armeabi-v7a / arm64-v8a 给真机，x86 / x86_64 给桌面模拟器
+    # （原生分片，不走 ARM 翻译层）。fail-fast: false —— 一个 ABI 编挂了不影响其它产物。
     strategy:
       fail-fast: false
       matrix:
-        arch: [arm64, x86_64]
+        arch: [armv7l, arm64, x86, x86_64]
     env:
       ARCHS: ${{ matrix.arch }}
     steps:
@@ -81,7 +81,9 @@ jobs:
           # 3) 产物断言（构建后，确认补丁真的进了二进制与 jar）
           echo "== 校验产物 ($ARCHS) =="
           case "$ARCHS" in
+            armv7l) abi=armeabi-v7a ;;
             arm64)  abi=arm64-v8a ;;
+            x86)    abi=x86 ;;
             x86_64) abi=x86_64 ;;
             *) echo "unknown ARCHS: $ARCHS" >&2; exit 1 ;;
           esac
