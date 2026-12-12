@@ -122,6 +122,11 @@ if [ ! -d mpv ]; then
 fi
 verify_sha mpv $v_mpv
 
+# vulkan-headers（NDK 的头是 1.3.x，mpv 0.42 要求 >= 1.4.309）
+if [ ! -d vulkan_headers ]; then
+	git clone --depth 1 --branch v$v_vulkan_headers https://github.com/KhronosGroup/Vulkan-Headers.git vulkan_headers
+fi
+
 # fftools_ffi
 if [ ! -d fftools_ffi ]; then
 	git clone https://github.com/moffatman/fftools-ffi.git fftools_ffi

@@ -20,6 +20,9 @@ v_ffmpeg=9.0
 # 两个 pin 的原基点分别就是 178242c7 / d4624cbf（本项目原来的 pin）。
 v_mpv=95ec8e929f8ad2f97c8415c486971493a0b408df
 v_libplacebo=b9222917a9ae8e0b32193e1f546688a919c3111d
+# NDK r27 自带的 vulkan 头只有 1.3.275，而 FongMi 的 mpv 要求 >= 1.4.309，
+# 所以单独拉一份 Vulkan-Headers 装进 prefix（见 scripts/vulkan_headers.sh）。
+v_vulkan_headers=1.4.309
 v_lcms2=lcms2.17
 v_libogg=1.3.5
 v_libvorbis=1.3.7
@@ -59,9 +62,10 @@ dep_harfbuzz=()
 dep_libass=(freetype fribidi harfbuzz)
 dep_lua=()
 dep_shaderc=()
+dep_vulkan_headers=()
 dep_libplacebo=(shaderc lcms2)
 if [ -n "$ENCODERS_GPL" ]; then
-	dep_mpv=(ffmpeg libass libplacebo fftools_ffi)
+	dep_mpv=(ffmpeg libass libplacebo vulkan_headers fftools_ffi)
 else
-	dep_mpv=(ffmpeg libass libplacebo)
+	dep_mpv=(ffmpeg libass libplacebo vulkan_headers)
 fi
