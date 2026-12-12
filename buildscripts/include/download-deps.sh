@@ -58,7 +58,13 @@ verify_sha libx264 $v_libx264
 
 # ffmpeg
 if [ ! -d ffmpeg ]; then
-	git clone --depth 1 --branch n$v_ffmpeg https://github.com/FFmpeg/FFmpeg.git ffmpeg
+	# FongMi 的 FFmpeg 9.0 分叉：mpv 0.42 依赖 av_mediacodec_release_buffer_status 等扩展。
+	# 同样按提交号 fetch（分支会被 rebase）。
+	mkdir ffmpeg
+	git -C ffmpeg init -q
+	git -C ffmpeg remote add origin https://github.com/FongMi/FFmpeg.git
+	git -C ffmpeg fetch --depth 1 origin $sha_ffmpeg
+	git -C ffmpeg checkout -q FETCH_HEAD
 fi
 verify_sha ffmpeg $sha_ffmpeg
 

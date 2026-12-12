@@ -13,7 +13,7 @@ v_freetype=2-13-0
 v_mbedtls=3.4.0
 v_dav1d=1.2.0
 v_libxml2=2.10.3
-v_ffmpeg=9.0
+v_ffmpeg=9.1
 # 内核改为 FongMi 分叉（补帧实验分支 feat/memc-fongmi）：
 # mpv 95ec8e9 = 补帧提交（Mpv∞ 2.2.8 按哈希核对过的那一版），
 # libplacebo b9222917 = 提供 motion.c 必需的 PL_HAVE_* 扩展（上游没有）。
@@ -37,7 +37,11 @@ sha_mbedtls=1873d3bfc2da771672bd8e7e8f41f57e0af77f33
 sha_dav1d=676a864a11af2c0522e1f992e770589543894686
 sha_libxml2=f507d167f1755b7eaea09fb1a44d29aab828b6d1
 sha_libvpx=d6eb9696aa72473c1a11d34d928d35a3acc0c9a9
-sha_ffmpeg=d32b387f2b0a484599d4587d651891f0c63c4238
+# FFmpeg 也用 FongMi 的 9.1 分叉：mpv 0.42 用到了官方 9.x 里没有/新加的
+# av_mediacodec_release_buffer_status、av_mediacodec_get_buffer_timestamp
+# （vo_mediacodec_embed.c 直接调用），以及 AV_SAMPLE_FMT_DSD、
+# AV_STREAM_GROUP_ENTRY_STREAM —— 这两项在 9.0 分叉里还没有，9.1 分叉才有。
+sha_ffmpeg=a44e203d470d1047b36039658468d875aa8ee9c0
 sha_freetype=de8b92dd7ec634e9e2b25ef534c54a3537555c11
 sha_fribidi=6428d8469e536bcbb6e12c7b79ba6659371c435a
 sha_harfbuzz=a321c4fee56b15247c10f9aa3db7e7ccb3b8173b
