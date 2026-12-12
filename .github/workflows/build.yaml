@@ -92,6 +92,10 @@ jobs:
           test -f "prefix/$abi/usr/local/lib/libmpv.so"
           test -f "default-$abi.jar"
           unzip -l "default-$abi.jar"
+          # jar 里必须同时有 libmpv.so 与 libmediakitandroidhelper.so：
+          # 少了 helper 也能打包成功，但 App 一跑就崩（见 bundle_default.sh 的说明）
+          unzip -l "default-$abi.jar" | grep -q 'libmpv.so'
+          unzip -l "default-$abi.jar" | grep -q 'libmediakitandroidhelper.so'
           echo "OK: 补丁预检、开关校验与 $abi 产物校验全部通过"
       - uses: actions/upload-artifact@v4
         with:
