@@ -14,8 +14,12 @@ v_mbedtls=3.4.0
 v_dav1d=1.2.0
 v_libxml2=2.10.3
 v_ffmpeg=9.0
-v_mpv=178242c75ee2ff56f4d03a9ac91c3c14a300d8a0
-v_libplacebo=d4624cbfb37fdef337a7da5794b66202671a89cd
+# 内核改为 FongMi 分叉（补帧实验分支 feat/memc-fongmi）：
+# mpv 95ec8e9 = 补帧提交（Mpv∞ 2.2.8 按哈希核对过的那一版），
+# libplacebo b9222917 = 提供 motion.c 必需的 PL_HAVE_* 扩展（上游没有）。
+# 两个 pin 的原基点分别就是 178242c7 / d4624cbf（本项目原来的 pin）。
+v_mpv=95ec8e929f8ad2f97c8415c486971493a0b408df
+v_libplacebo=b9222917a9ae8e0b32193e1f546688a919c3111d
 v_lcms2=lcms2.17
 v_libogg=1.3.5
 v_libvorbis=1.3.7

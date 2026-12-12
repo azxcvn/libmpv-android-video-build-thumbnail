@@ -1,10 +1,8 @@
 diff --git a/include/mpv/client.h b/include/mpv/client.h
+index f970b9a..97e22fc 100644
 --- a/include/mpv/client.h
 +++ b/include/mpv/client.h
-@@ -2023,10 +2023,44 @@ MPV_DEFINE_SYM_PTR(mpv_get_wakeup_pipe)
- #define mpv_hook_continue pfn_mpv_hook_continue
- MPV_DEFINE_SYM_PTR(mpv_get_wakeup_pipe)
- #define mpv_get_wakeup_pipe pfn_mpv_get_wakeup_pipe
+@@ -2026,6 +2026,40 @@ MPV_DEFINE_SYM_PTR(mpv_get_wakeup_pipe)
  
  #endif
  
@@ -45,12 +43,11 @@ diff --git a/include/mpv/client.h b/include/mpv/client.h
  #ifdef __cplusplus
  }
  #endif
- 
 diff --git a/meson.build b/meson.build
+index 0278e31..355ddf9 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -140,7 +140,8 @@ sources = files(
-     'input/keycodes.c',
+@@ -142,6 +142,7 @@ sources = files(
  
      ## Misc
      'misc/bstr.c',
@@ -58,17 +55,18 @@ diff --git a/meson.build b/meson.build
      'misc/charset_conv.c',
      'misc/codepoint_width.c',
      'misc/dispatch.c',
-@@ -491,7 +491,8 @@ endif
- 
+@@ -500,7 +501,7 @@ endif
  features += {'android': host_machine.system() == 'android'}
  if features['android']
-     dependencies += cc.find_library('android')
-+    dependencies += cc.find_library('log')
+     dependencies += [cc.find_library('android'), cc.find_library('EGL'),
+-                     cc.find_library('GLESv2')]
++                     cc.find_library('GLESv2'), cc.find_library('log')]
      sources += files('misc/jni.c',
                       'osdep/android/strnlen.c',
                       'video/out/android_common.c',
 diff --git a/player/thumbnail.c b/player/thumbnail.c
 new file mode 100644
+index 0000000..49f92ca
 --- /dev/null
 +++ b/player/thumbnail.c
 @@ -0,0 +1,422 @@
