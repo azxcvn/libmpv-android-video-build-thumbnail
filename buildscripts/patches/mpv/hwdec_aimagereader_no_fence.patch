@@ -1,0 +1,59 @@
+diff --git a/video/out/hwdec/hwdec_aimagereader.c b/video/out/hwdec/hwdec_aimagereader.c
+index 8b87095..0e020e6 100644
+--- a/video/out/hwdec/hwdec_aimagereader.c
++++ b/video/out/hwdec/hwdec_aimagereader.c
+@@ -589,7 +589,14 @@ static bool init_gl_release_fence(struct ra_hwdec_mapper *mapper)
+     p->DestroySyncKHR = (void *)eglGetProcAddress("eglDestroySyncKHR");
+     p->DupNativeFenceFDANDROID =
+         (void *)eglGetProcAddress("eglDupNativeFenceFDANDROID");
+-    return p->CreateSyncKHR && p->DestroySyncKHR && p->DupNativeFenceFDANDROID;
++    if (!p->CreateSyncKHR || !p->DestroySyncKHR || !p->DupNativeFenceFDANDROID) {
++        // 只解析到一半时也要清干净：调用方用指针是否为空来判断能否走异步释放
++        p->CreateSyncKHR = NULL;
++        p->DestroySyncKHR = NULL;
++        p->DupNativeFenceFDANDROID = NULL;
++        return false;
++    }
++    return true;
+ }
+ 
+ static int mapper_init(struct ra_hwdec_mapper *mapper)
+@@ -639,10 +646,12 @@ static int mapper_init(struct ra_hwdec_mapper *mapper)
+         !p->GetNativeClientBufferANDROID || !p->EGLImageTargetTexture2DOES)
+         return -1;
+ 
+-    if (!init_gl_release_fence(mapper)) {
+-        MP_ERR(mapper, "EGL native release fences are unavailable\n");
+-        return -1;
+-    }
++    // 部分驱动（模拟器上的 EGL_emulation 就是典型）不在 EGL_EXTENSIONS 里声明
++    // EGL_ANDROID_native_fence_sync。这里不能因此放弃整个 mapper：退化成本文件
++    // release_gl_mapping() 里的同步释放即可，只损失异步性，画面照常。
++    if (!init_gl_release_fence(mapper))
++        MP_WARN(mapper, "EGL native release fences are unavailable; "
++                        "falling back to synchronous AImage release\n");
+ 
+     // texture creation
+     gl->GenTextures(1, &p->gl_texture);
+@@ -702,7 +711,7 @@ static bool release_gl_mapping(struct ra_hwdec_mapper *mapper)
+     bool ok = true;
+     int fence = EGL_NO_NATIVE_FENCE_FD_ANDROID;
+ 
+-    if (p->image) {
++    if (p->image && p->CreateSyncKHR) {
+         GL *gl = ra_gl_get(mapper->ra);
+         const EGLint attribs[] = {EGL_NONE};
+         EGLSyncKHR sync = p->CreateSyncKHR(p->egl_image_display,
+@@ -724,6 +733,12 @@ static bool release_gl_mapping(struct ra_hwdec_mapper *mapper)
+             gl->Finish();
+             ok = false;
+         }
++    } else if (p->image) {
++        // 没有 EGL_ANDROID_native_fence_sync：拿不到能交给 AImage_deleteAsync
++        // 的 fence。排空 GL 队列后下面走同步的 AImage_delete，顺序与上面的
++        // 错误路径一致（Finish -> 销毁 EGLImage -> 删除 AImage）。
++        GL *gl = ra_gl_get(mapper->ra);
++        gl->Finish();
+     }
+     if (p->egl_image) {
+         if (!p->DestroyImageKHR(p->egl_image_display, p->egl_image)) {
