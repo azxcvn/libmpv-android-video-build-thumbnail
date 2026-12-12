@@ -100,16 +100,25 @@ see <ndk>/sources/third_party/shaderc
 HEREDOC
 
 if [ ! -d libplacebo ]; then
-	git clone https://github.com/FongMi/libplacebo.git libplacebo
-	git -C libplacebo checkout $v_libplacebo
+	# FongMi 的分支会被 rebase（提交号随时从分支上消失），所以不能靠 clone 拿，
+	# 直接按 pin 的提交号 fetch。
+	mkdir libplacebo
+	git -C libplacebo init -q
+	git -C libplacebo remote add origin https://github.com/FongMi/libplacebo.git
+	git -C libplacebo fetch --depth 1 origin $v_libplacebo
+	git -C libplacebo checkout -q FETCH_HEAD
 	git -C libplacebo submodule update --init --recursive
 fi
 verify_sha libplacebo $v_libplacebo
 
 # mpv
 if [ ! -d mpv ]; then
-	git clone https://github.com/FongMi/mpv.git mpv
-	git -C mpv checkout $v_mpv
+	# 同上：按提交号 fetch，不 clone（clone 拿到的是可达历史，rebase 后的提交会缺失）
+	mkdir mpv
+	git -C mpv init -q
+	git -C mpv remote add origin https://github.com/FongMi/mpv.git
+	git -C mpv fetch --depth 1 origin $v_mpv
+	git -C mpv checkout -q FETCH_HEAD
 fi
 verify_sha mpv $v_mpv
 
